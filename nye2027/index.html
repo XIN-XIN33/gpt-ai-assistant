@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><title>2027大陸跨年遙控器</title>
-<meta name="claude:search" content="A neon remote control for the 2027 mainland China New Year's Eve TV galas. Pick one of eight channels to see its start time, line-up, songs and viewing links, search an artist to find which gala they appear on, and paste a stream link to play it. Dark, LED video wall with a countdown.">
+<meta name="claude:search" content="A neon remote control for the 2027 mainland China New Year's Eve TV galas. Pick one of eight channels to see its start time, programme, songs and viewing links, search an artist or song to find which gala has it, and paste a stream link to play it. Dark, LED video wall with a countdown.">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" content="#12040a">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@900&family=Tilt+Neon&display=swap">
 <style>
@@ -48,7 +48,7 @@ details{margin-top:14px;border-top:1px solid var(--line)}summary{min-height:44px
 .plan{margin-top:52px}.plan h2{font:900 30px/1.2 var(--big);margin-bottom:14px}
 .row{display:grid;grid-template-columns:170px minmax(0,1fr);gap:6px 24px;padding:16px 0;border-top:1px solid var(--line)}
 .row h3{font:900 20px/1.3 var(--big);color:color-mix(in srgb,var(--k) 60%,#fff)}
-.names{display:flex;flex-wrap:wrap;gap:4px 14px}.names .hit{background:var(--k);color:var(--ink);font-weight:700;padding:0 6px}
+.row .songs{margin-top:8px}ol.songs{counter-reset:n}ol.songs li{counter-increment:n;padding-left:34px;position:relative}ol.songs li::before{content:counter(n);position:absolute;left:0;top:1px;font:400 18px/1.4 var(--neon);color:var(--k)}.hit{background:var(--k);color:var(--ink);box-shadow:0 0 0 4px var(--k)}.songs .hit span,ol.songs .hit::before{color:var(--ink)}#res b{flex:none}#res span{text-align:right;font-size:14px}
 footer{color:var(--dim);font-size:14px;padding-block:32px 48px!important}footer p{max-width:48em;margin-bottom:6px}
 @media(max-width:860px){.w{padding:0 14px}header{padding-block:16px 12px!important}.club{grid-template-columns:minmax(0,1fr);gap:14px}
 .wall{display:contents}.scr{order:-1;margin:0 -14px}.info{order:2}.scr:not(.play){aspect-ratio:auto;height:150px}.scr.play{position:sticky;top:0;z-index:5}.row{grid-template-columns:minmax(0,1fr)}.tile{min-height:112px;padding:10px}}
@@ -62,49 +62,222 @@ footer{color:var(--dim);font-size:14px;padding-block:32px 48px!important}footer 
 <details id="de"><summary>我有這台的直播網址</summary><form class="paste" id="fm"><input id="ur" inputmode="url" autocomplete="off" aria-label="直播網址" placeholder="貼上 YouTube 或 B站直播間網址"><button>存起來</button></form><p class="dim" id="ms" role="status"></p></details></section>
 </div>
 <section aria-label="選台">
-<input id="q" type="search" autocomplete="off" aria-label="找歌手" placeholder="找歌手在哪一台，例如：周深">
+<input id="q" type="search" autocomplete="off" aria-label="找歌手或歌名" placeholder="找歌手或歌名，例如：周深">
 <div id="res"></div>
 <div class="floor" id="floor"></div>
 <div class="under"><span class="dim">按數字鍵 1 到 8 也能轉台。</span><button id="lt" aria-pressed="true">關燈光</button></div>
 </section></div>
-<section class="plan"><h2>各台有誰</h2><div id="tb"></div></section></main>
-<footer class="w"><p>台灣和大陸沒有時差，時間都通用。亮燈代表已過開播時間、未到推估的散場時間，不是即時偵測。湖南、江蘇、浙江、東方、央視、北京的 YouTube 官方直播在 12 月 31 日晚上 10 點半左右確認正在播出。各台沒有公布每組的登場時間，所以這裡不推估誰正在唱。</p><p>名單整理自各台公告與新浪、騰訊、澎湃、京報網等報導，只列部分演出者，2026 年 12 月 31 日查核，部分節目為預錄，以實際播出為準。各平台可能有地區限制。</p><p>版面構想參考 nye2027-party.pages.dev。</p></footer>
+<section class="plan"><h2>節目單</h2><div id="tb"></div></section></main>
+<footer class="w"><p>台灣和大陸沒有時差，時間都通用。亮燈代表已過開播時間、未到推估的散場時間，不是即時偵測。湖南、江蘇、浙江、東方、央視、北京的 YouTube 官方直播在 12 月 31 日晚上 10 點半左右確認正在播出。湖南和江蘇有公布出場順序，但沒有每組的時間，所以這裡不推估誰正在唱。</p><p>節目單整理自騰訊新聞、網易、新浪、澎湃新聞刊出的版本，2026 年 12 月 31 日查核，各報導偶有出入，以實際播出為準。各平台可能有地區限制。</p><p>版面構想參考 nye2027-party.pages.dev。</p></footer>
 <script>{
 const $=i=>document.getElementById(i),yt=q=>'https://www.youtube.com/results?sp=EgJAAQ%253D%253D&search_query='+encodeURIComponent(q);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-// n 台名, t 晚會, s 開播, p 地點, a 收看平台, v 影片, l 其他連結, q 搜尋字, g 曲目, m 演出者, k 顏色
+// 節目：[演出者, 曲目, 備註, 是否列為重點, 簡體搜尋字]
+const PG=[
+[["群星","《最好的一天》《三天三夜》《OAOA》","開場秀",0,"群星《最好的一天》《三天三夜》《oaoa》"],
+["沈夢辰、王鷗、張儷、曾可妮、張予曦、吳宣儀、張月","《美人計》《無價之姐》","",0,"沈梦辰、王鸥、张俪、曾可妮、张予曦、吴宣仪、张月《美人计》《无价之姐》"],
+["范曉萱、大張偉","《數字戀愛》等串燒","",0,"范晓萱、大张伟《数字恋爱》等串烧"],
+["黃曉明、萬妮達","《上海灘》《舟》《黃種人》","",0,"黄晓明、万妮达《上海滩》《舟》《黄种人》"],
+["張萌、馬天宇、厲娜、許飛、青稚、白小純","","X秀1",0,"张萌、马天宇、厉娜、许飞、青稚、白小纯"],
+["鄧超","《中國人會飛》《Super Star》《浮躁》","",1,"邓超《中国人会飞》《super star》《浮躁》"],
+["譚松韻、劉學義","《裹著心的光》《唯一》","",1,"谭松韵、刘学义《裹着心的光》《唯一》"],
+["楊超越、董思成","《全部都是你》","",0,"杨超越、董思成《全部都是你》"],
+["丞磊、徐若晗","《許願》","",0,"丞磊、徐若晗《许愿》"],
+["黃軒、劉浩存","《我們好像在哪見過》","",0,"黄轩、刘浩存《我们好像在哪见过》"],
+["檀健次、黃景瑜","《黑暗騎士》","X秀2",0,"檀健次、黄景瑜《黑暗骑士》"],
+["海來阿木、王星越","多首歌曲串燒","",0,"海来阿木、王星越多首歌曲串烧"],
+["張凌赫","《玻璃》","",0,"张凌赫《玻璃》"],
+["宋茜、周柯宇、賴偉明","《Bad Boy》《Bad Guy》","",0,"宋茜、周柯宇、赖伟明《bad boy》《bad guy》"],
+["毛不易、瞿穎","《一程山路》《跟著感覺走》","",0,"毛不易、瞿颖《一程山路》《跟着感觉走》"],
+["許嵩","《宿敵》《如果當時》《心安之地》","",0,"许嵩《宿敌》《如果当时》《心安之地》"],
+["檀健次","《遊愛場》《Drop》","",0,"檀健次《游爱场》《drop》"],
+["鄧超、閆妮、孟子義","《那麼愛你為什麼》《眉飛色舞》","X秀3",0,"邓超、闫妮、孟子义《那么爱你为什么》《眉飞色舞》"],
+["毛阿敏","《彎彎的月亮》","群星花車秀",0,"毛阿敏《弯弯的月亮》"],
+["李佳琦、尚雯婕","《美》","",0,"李佳琦、尚雯婕《美》"],
+["鞠婧禕","《要愛要戰》","",0,"鞠婧祎《要爱要战》"],
+["陶喆、王楚然","《今天你要嫁給我》等金曲串燒","",1,"陶喆、王楚然《今天你要嫁给我》等金曲串烧"],
+["曾沛慈、尤長靖","《一個人想著一個人》《我可以》《只對你有感覺》","",0,"曾沛慈、尤长靖《一个人想着一个人》《我可以》《只对你有感觉》"],
+["閆妮、張凌赫","《你不要那樣看著我的眼睛》","",0,"闫妮、张凌赫《你不要那样看着我的眼睛》"],
+["五月天阿信","《戀愛ing》《突然好想你》等","預錄",1,"五月天阿信《恋爱ing》《突然好想你》等"],
+["李雪琴、趙大牛、田娃、王龍","《慌啥子嘛》","",0,"李雪琴、赵大牛、田娃、王龙《慌啥子嘛》"],
+["姚安娜","《我會等》","",0,"姚安娜《我会等》"],
+["張靚穎、賴偉明","《如果愛下去》《終於等到你》《畫心》等","",1,"张靓颖、赖伟明《如果爱下去》《终于等到你》《画心》等"],
+["周興哲、周翊然","《你，好不好？》等","",0,"周兴哲、周翊然《你，好不好？》等"],
+["李耕耘、趙一博、卓沅、陳少熙、王一珩","《一半一半》《這個世界不能沒有你》","",0,"李耕耘、赵一博、卓沅、陈少熙、王一珩《一半一半》《这个世界不能没有你》"],
+["梁詠琪、鍾楚曦、王楚然","《季候風》《紫荊花盛開》","",0,"梁咏琪、钟楚曦、王楚然《季候风》《紫荆花盛开》"],
+["華晨宇","《尋》《不奉陪》《那些我尚未知道的美麗》","零點壓軸",1,"华晨宇《寻》《不奉陪》《那些我尚未知道的美丽》"],
+["李斯丹妮、袁一琦、安崎、莊法","《好心情》","零點時刻",0,"李斯丹妮、袁一琦、安崎、庄法《好心情》"],
+["徐潔兒、金海心、鄧恩熙","《趁早》《雨愛》等","",0,"徐洁儿、金海心、邓恩熙《趁早》《雨爱》等"],
+["新生代歌手","《第一天》","",0,"新生代歌手《第一天》"],
+["楊迪、張顏齊、畢雯珺","《邁向美麗世界》","",0,"杨迪、张颜齐、毕雯珺《迈向美丽世界》"],
+["顏安、卓沅","","回場秀",0,"颜安、卓沅"]],
+[["王俊凱","《疑疑疑》《Badi Badi》","開場，預錄",1,"王俊凯《疑疑疑》《badi badi》"],
+["周深","《Edge of the Knife》","預錄",0,"周深《edge of the knife》"],
+["張碧晨","《不要忘記我愛你》《光的方向》《生疏》","",0,"张碧晨《不要忘记我爱你》《光的方向》《生疏》"],
+["周華健","《寂寞的眼》《親親我的寶貝》","",0,"周华健《寂寞的眼》《亲亲我的宝贝》"],
+["周華健、蔣敦豪","《沿途有你》《若不是因為你》","",0,"周华健、蒋敦豪《沿途有你》《若不是因为你》"],
+["劉宇寧","《無明宙》《她》","",1,"刘宇宁《无明宙》《她》"],
+["薛之謙","《天外來物》《我的雅典娜》","",0,"薛之谦《天外来物》《我的雅典娜》"],
+["王俊凱","《那頁夏天》","",0,"王俊凯《那页夏天》"],
+["莫文蔚","《一生所愛》《如果沒有你》《這世界那麼多人》","",1,"莫文蔚《一生所爱》《如果没有你》《这世界那么多人》"],
+["顏人中","《慢慢》","",0,"颜人中《慢慢》"],
+["顏人中、陸雨萱（貝兒）","《夏夜最後的煙火》","",0,"颜人中、陆雨萱（贝儿）《夏夜最后的烟火》"],
+["周深","《萬物靈》","預錄",0,"周深《万物灵》"],
+["姚曉棠、喻言","《Training Season》","",0,"姚晓棠、喻言《training season》"],
+["魏晨","《無夢鎮》《讓我為你唱首歌》","",0,"魏晨《无梦镇》《让我为你唱首歌》"],
+["希林娜依·高","《Ghost》《BONBON GIRLS》","",0,"希林娜依·高《ghost》《bonbon girls》"],
+["任賢齊","《對面的女孩看過來》《我是一隻魚》","",0,"任贤齐《对面的女孩看过来》《我是一只鱼》"],
+["任賢齊、劉宇寧","《心太軟》","",0,"任贤齐、刘宇宁《心太软》"],
+["黃子弘凡","《除了快樂禁止入內》《卡路里》","",0,"黄子弘凡《除了快乐禁止入内》《卡路里》"],
+["薛之謙","《還是要幸福》","",0,"薛之谦《还是要幸福》"],
+["單依純","《純妹妹》《本來就不可能》《管不住我自己》《好想談戀愛》《糟》","",1,"单依纯《纯妹妹》《本来就不可能》《管不住我自己》《好想谈恋爱》《糟》"],
+["黃子弘凡","《4EVER or Never》","",0,"黄子弘凡《4ever or never》"],
+["李佳薇、黃子弘凡","《我不難過》","",0,"李佳薇、黄子弘凡《我不难过》"],
+["侯明昊","《今晚就睡在野火旁》《慢半拍》","",0,"侯明昊《今晚就睡在野火旁》《慢半拍》"],
+["任賢齊","《更好的自己》","",0,"任贤齐《更好的自己》"],
+["李佳薇、侯明昊","《甲乙丙丁》","",0,"李佳薇、侯明昊《甲乙丙丁》"],
+["周深","《大夢歸》","預錄",1,"周深《大梦归》"],
+["徐明浩","《Star Crossing Night》《8DM》《girls n boys》","",0,"徐明浩《star crossing night》《8dm》《girls n boys》"],
+["李宇春","《燃燒》《冬季來的女人》《下個，路口，見》《向野》","零點前壓軸",1,"李宇春《燃烧》《冬季来的女人》《下个，路口，见》《向野》"],
+["希林娜依·高、盛梅、蔣敦豪","《是我，也是我們》","",0,"希林娜依·高、盛梅、蒋敦豪《是我，也是我们》"]],
+[["張韶涵","《寓言》《歐若拉》《大小孩》","壓軸",1,"张韶涵《寓言》《欧若拉》《大小孩》"],
+["張信哲","《用情》《別怕我傷心》","",1,"张信哲《用情》《别怕我伤心》"],
+["張信哲、關曉彤","《白月光》","",0,"张信哲、关晓彤《白月光》"],
+["白鹿","《愛你但說不出口》","",1,"白鹿《爱你但说不出口》"],
+["白鹿、范丞丞、宋雨琦、李昀銳","《R&B All Night》","",0,"白鹿、范丞丞、宋雨琦、李昀锐《r&b all night》"],
+["宋雨琦","《Red Rover》《Training Season》","",1,"宋雨琦《red rover》《training season》"],
+["任嘉倫","《That Guy》《Diamond Under Pressure》","",1,"任嘉伦《that guy》《diamond under pressure》"],
+["動力火車","《明天的明天的明天》《那就這樣吧》","",1,"动力火车《明天的明天的明天》《那就这样吧》"],
+["徐懷鈺","《向前衝》《我是女生》","",0,"徐怀钰《向前冲》《我是女生》"],
+["徐懷鈺、王錚亮","《更好的自己》","",0,"徐怀钰、王铮亮《更好的自己》"],
+["威神V","《鳶》《初雪》","",0,"威神v《鸢》《初雪》"],
+["SNH48","《熱戀專屬》《戀愛告急》《雙生花》《Sweet Trap》","",0,"snh48《热恋专属》《恋爱告急》《双生花》《sweet trap》"],
+["周震南","《BBB》《JUICE》","",0,"周震南《bbb》《juice》"],
+["關曉彤","《風月吻眉梢》","",0,"关晓彤《风月吻眉梢》"],
+["范丞丞","《Favourite Problem》","",0,"范丞丞《favourite problem》"],
+["閆桉","《Used To Be》","",0,"闫桉《used to be》"],
+["閆桉、劉些寧","《Hi Fine Shyt》","",0,"闫桉、刘些宁《hi fine shyt》"],
+["GAI周延、艾熱AIR、早安、周梓倩、布瑞吉Bridge","《祖師爺》《麒麟》《周旋》《千瘡百孔》《蘭花草》《CYPHER》","說唱聯唱",0,"gai周延、艾热air、早安、周梓倩、布瑞吉bridge《祖师爷》《麒麟》《周旋》《千疮百孔》《兰花草》《cypher》"],
+["李晨、鄭愷、沙溢","《迷魂計》","",0,"李晨、郑恺、沙溢《迷魂计》"],
+["群星","《夜空中最亮的星》","收尾合唱",0,"群星《夜空中最亮的星》"]],
+[["肖戰","《異想天開》","約 21:00",1,"肖战《异想天开》"],
+["肖戰","《重來》《光點》","零點前",1,"肖战《重来》《光点》"],
+["陳卓璇、陳添祥、朱婧汐、張翅、ADD男團、SNH48","《夢不落》","開場秀",0,"陈卓璇、陈添祥、朱婧汐、张翅、add男团、snh48《梦不落》"],
+["楊紫","《長相思》《流芳》","",1,"杨紫《长相思》《流芳》"],
+["陳慧嫻","《傻女》《千千闕歌》","",1,"陈慧娴《傻女》《千千阙歌》"],
+["陳慧嫻、王玉雯、李昊","《Break the Chains》","",0,"陈慧娴、王玉雯、李昊《break the chains》"],
+["劉憲華","《TRAP》《大展鴻圖》《CANDY》《MOONLIGHT》","",1,"刘宪华《trap》《大展鸿图》《candy》《moonlight》"],
+["陳偉霆","《Do You Wanna Dance》","",1,"陈伟霆《do you wanna dance》"],
+["龔俊","《大家一起來》《LIKE WOW》","",0,"龚俊《大家一起来》《like wow》"],
+["白敬亭","《Why Don't You Girl》","",0,"白敬亭《why don't you girl》"],
+["宋雨琦","《Radio》《On Clap》","《On Clap》為預錄",0,"宋雨琦《radio》《on clap》"],
+["古巨基","《忘了時間的鐘》","",0,"古巨基《忘了时间的钟》"],
+["古巨基、翁傑","《帶我去找夜生活》","",0,"古巨基、翁杰《带我去找夜生活》"],
+["古巨基、張彬彬、曾比特","《情歌王》","",0,"古巨基、张彬彬、曾比特《情歌王》"],
+["劉雨昕","《W企劃》《中國人會飛》","",0,"刘雨昕《w企划》《中国人会飞》"],
+["于適","《虎口脫險》《答案》","",0,"于适《虎口脱险》《答案》"],
+["田曦薇","《奇蹟再現》","",0,"田曦薇《奇迹再现》"],
+["金晨、何與","《月牙灣》《膽小鬼》","",0,"金晨、何与《月牙湾》《胆小鬼》"],
+["阿雲嘎、邵子恆、張新成","《華麗世界的幻覺》","",0,"阿云嘎、邵子恒、张新成《华丽世界的幻觉》"],
+["魏翔、林秋楠","《醉拳》","",0,"魏翔、林秋楠《醉拳》"],
+["蔡程昱、謝心、朱婧汐","《希望你被這個世界愛著》","",0,"蔡程昱、谢心、朱婧汐《希望你被这个世界爱着》"],
+["群星","《我會等》《一路生花》","零點前後合唱",0,"群星《我会等》《一路生花》"]],
+[["五月天阿信","《盛夏光年》《我心中尚未崩壞的地方》《倔強》《乾杯》《笑忘歌》","",1,"五月天阿信《盛夏光年》《我心中尚未崩坏的地方》《倔强》《干杯》《笑忘歌》"],
+["Imagine Dragons","《Believer》《Enemy》《Shots》","",1,"imagine dragons《believer》《enemy》《shots》"],
+["Kelly Clarkson","《Because of You》《Stronger》","",1,"kelly clarkson《because of you》《stronger》"],
+["Jason Mraz","《93 Million Miles》《I'm Yours》","",0,"jason mraz《93 million miles》《i'm yours》"],
+["陶喆","《Angel》《Run Away》","",1,"陶喆《angel》《run away》"],
+["蔡琴","《人生舞台》《讀你》","",1,"蔡琴《人生舞台》《读你》"],
+["周深","《如約》《Satisfied》《孤獨的牧羊人》","",1,"周深《如约》《satisfied》《孤独的牧羊人》"],
+["張震嶽","《跟著感覺走》《思念是一種病》","",0,"张震岳《跟着感觉走》《思念是一种病》"],
+["韋禮安","《如果可以》","",0,"韦礼安《如果可以》"],
+["鞠婧禕","《花》","",0,"鞠婧祎《花》"],
+["王錚亮","《旅人》《這屆凡人太難帶了》","",0,"王铮亮《旅人》《这届凡人太难带了》"],
+["希林娜依·高","《Life Will Change》","",0,"希林娜依·高《life will change》"],
+["譚晶","《Run!》","",0,"谭晶《run!》"],
+["黃霄雲","《定玄》《飛天小女警特別舞台》","",0,"黄霄雲《定玄》《飞天小女警特别舞台》"],
+["洛天依","《三分拙勁 一身奇招》","",0,"洛天依《三分拙劲 一身奇招》"],
+["張新成、喜羊羊、灰太狼","《我一定會回來的！》","",0,"张新成、喜羊羊、灰太狼《我一定会回来的！》"],
+["艾熱AIR、寶石Gem、沙一汀EL、希林娜依·高、顏安","《中場秀 兒時·遠方·故鄉》","",0,"艾热air、宝石gem、沙一汀el、希林娜依·高、颜安《中场秀 儿时·远方·故乡》"],
+["金志文","《自娛自樂》","",0,"金志文《自娱自乐》"],
+["筷子兄弟","《遊戲怎麼會和誰玩都一樣呢？》","",0,"筷子兄弟《游戏怎么会和谁玩都一样呢？》"],
+["方錦龍、黃霄雲、樸冉、譚晶、韋禮安、張新成","《優雅，實在是優雅》","",0,"方锦龙、黄霄雲、朴冉、谭晶、韦礼安、张新成《优雅，实在是优雅》"],
+["方錦龍、郭雅志、劉迦、趙兆","《水滸》","",0,"方锦龙、郭雅志、刘迦、赵兆《水浒》"],
+["方錦龍、劉迦","《歸》","",0,"方锦龙、刘迦《归》"],
+["趙兆","《復仇者聯盟 英雄再集結》","",0,"赵兆《复仇者联盟 英雄再集结》"],
+["CORSAK胡夢周、孟慧圓、沙一汀EL、雙笙、徐子未、顏安","《永遠都會在》","",0,"corsak胡梦周、孟慧圆、沙一汀el、双笙、徐子未、颜安《永远都会在》"],
+["張超、李巍、許峰、賴藝、蔡榮、張太文、陳信喆","《鎧甲召喚！星夜初臨？》","",0,"张超、李巍、许峰、赖艺、蔡荣、张太文、陈信喆《铠甲召唤！星夜初临？》"],
+["湯姆、傑瑞、山西絳州鼓樂藝術團","《老鼠娶親》","",0,"汤姆、杰瑞、山西绛州鼓乐艺术团《老鼠娶亲》"],
+["華宵一、夏天、孫靖雯","《千年初醒》","",0,"华宵一、夏天、孙靖雯《千年初醒》"],
+["全場觀眾","《友誼地久天長》","",0,"全场观众《友谊地久天长》"]],
+[["易烊千璽","《新年“新”願》","",1,"易烊千玺《新年“新”愿》"],
+["周深","《鄉音萬里》","",1,"周深《乡音万里》"],
+["單依純","《最難得》","",1,"单依纯《最难得》"],
+["許嵩","《一見如故》","",1,"许嵩《一见如故》"],
+["成毅","《赴星海》","",1,"成毅《赴星海》"],
+["王鶴棣","《情非得已》","",1,"王鹤棣《情非得已》"],
+["劉詩詩","《人間“瓷”話》","",0,"刘诗诗《人间“瓷”话》"],
+["孫楠","《給所有朋友們的歌》","",0,"孙楠《给所有朋友们的歌》"],
+["周傳雄","《花香》","",0,"周传雄《花香》"],
+["郁可唯","《三百六十五里路》","",0,"郁可唯《三百六十五里路》"],
+["海來阿木","《心頭草》","",0,"海来阿木《心头草》"],
+["筷子兄弟","《每天都有好消息》","",0,"筷子兄弟《每天都有好消息》"],
+["宋軼、張哲華","《所有美好奔你而來》","",0,"宋轶、张哲华《所有美好奔你而来》"],
+["劉宇、毛曉彤","《信自己》","",0,"刘宇、毛晓彤《信自己》"],
+["劉雨昕","《大山的小孩》","",0,"刘雨昕《大山的小孩》"],
+["關曉彤、陳飛宇","愛情組歌","",0,"关晓彤、陈飞宇爱情组歌"],
+["白鹿、侯明昊","愛情組歌","",0,"白鹿、侯明昊爱情组歌"],
+["王玉雯、林一","愛情組歌","",0,"王玉雯、林一爱情组歌"],
+["李雪琴、周也、彭昱暢、王子奇、林依輪、陳建斌","《知己如初》","友情組歌",0,"李雪琴、周也、彭昱畅、王子奇、林依轮、陈建斌《知己如初》"],
+["佟大為、王佳佳、郭遇安","《慢慢長大》","親情組歌",0,"佟大为、王佳佳、郭遇安《慢慢长大》"],
+["譚松韻、蔣欣、任重","總檯劇集組歌","",0,"谭松韵、蒋欣、任重总台剧集组歌"],
+["甄子丹","《真英雄》","張掖會場，武術",0,"甄子丹《真英雄》"],
+["尚雯婕、尤長靖","《很高興遇見你》","",0,"尚雯婕、尤长靖《很高兴遇见你》"],
+["希林娜依·高","《絲路共此時》","",0,"希林娜依·高《丝路共此时》"]],
+[["周深","《生如歌》《Enough》","",1,"周深《生如歌》《enough》"],
+["胡彥斌","《Fun Run》《愛我的就拍拍手》《對蹠點》","",1,"胡彦斌《fun run》《爱我的就拍拍手》《对跖点》"],
+["梁博","《日落大道》《精氣神》《出現又離開》","",1,"梁博《日落大道》《精气神》《出现又离开》"],
+["竇靖童","《鐘鼓樓》《煙花》","",1,"窦靖童《钟鼓楼》《烟花》"],
+["水木年華","《一生有你》《在他鄉》","",1,"水木年华《一生有你》《在他乡》"],
+["楊坤","《酒醉的探戈》","",1,"杨坤《酒醉的探戈》"],
+["楊坤、王琳凱","《生命像塊石頭》","",0,"杨坤、王琳凯《生命像块石头》"],
+["劉宇","《雪落下的聲音》","",0,"刘宇《雪落下的声音》"],
+["劉忻","《遙望1999》《北京北京》","",0,"刘忻《遥望1999》《北京北京》"],
+["劉忻、小柯、喻言、蔣敦豪、劉令飛、莫海婧","《等你愛我》","",0,"刘忻、小柯、喻言、蒋敦豪、刘令飞、莫海婧《等你爱我》"],
+["許飛","《我要的飛翔》《到哪兒了》","",0,"许飞《我要的飞翔》《到哪儿了》"],
+["許飛、秦昊、鹿先森樂隊、水木年華","《平凡之路》","",0,"许飞、秦昊、鹿先森乐队、水木年华《平凡之路》"],
+["王赫野","《Rain to fire》","",0,"王赫野《rain to fire》"],
+["ONER","《D200》《黃金精神Yellow》","",0,"oner《d200》《黄金精神yellow》"],
+["蔣敦豪","《你曾是少年》","",0,"蒋敦豪《你曾是少年》"]],
+[["龔琳娜","《萬神紀》","序章開場秀",1,"龚琳娜《万神纪》"],
+["黃齡","《無衣》","",1,"黄龄《无衣》"],
+["鄭業成","《游京》","",1,"郑业成《游京》"],
+["鄭業成","《大黑天·五方鎮山河》","五劇種武生戲曲秀",0,"郑业成《大黑天·五方镇山河》"],
+["姚琛","《閏月》","",0,"姚琛《闰月》"],
+["銀臨","《另有天》","",1,"银临《另有天》"],
+["丁真珍珠","《光的國度》","",1,"丁真珍珠《光的国度》"],
+["黃齡、姚琛","《芒種》","",1,"黄龄、姚琛《芒种》"],
+["銀臨、司南","《天和山雨雪》","",0,"银临、司南《天和山雨雪》"],
+["國風群星","《萬疆》","尾聲合唱",0,"国风群星《万疆》"],
+["音頻怪物、葉里、王敬軒、李常超、貳嬸、奇然、沈謐仁、音闕詩聽、賴美雲、段奧娟、伯遠","曲目未列出","",0,"音频怪物、叶里、王敬轩、李常超、贰婶、奇然、沈谧仁、音阙诗听、赖美云、段奥娟、伯远曲目未列出"]]];
+// n 台名, t 晚會, s 開播, p 地點, a 收看平台, v 影片, l 其他連結, q 搜尋字, k 顏色, c 節目單說明
 const D=[
-{n:'湖南衛視',t:'湖南衛視芒果TV跨年演唱會',s:'19:30',p:'廣州南沙・大灣區文化體育中心',a:'湖南衛視、芒果TV',v:'yt:qC8N0L1jGxM',q:'2026-2027湖南卫视芒果TV跨年演唱会',k:'#ff8a1f',l:[['芒果TV 直播頁','https://www.mgtv.com/live/']],
- g:[['華晨宇','零點壓軸'],['陶喆','《算你狠》《飛機場的10:30》'],['五月天阿信','《戀愛ING》《突然好想你》，預錄'],['張靚穎','《如果愛下去》《終於等到你》'],['譚松韻、劉學義','《唯一》'],['楊超越、董思成','《全部都是你》']],
- m:'華晨宇、陶喆、五月天阿信、張靚穎、鄧超、黃曉明、黃軒、鞠婧禕、譚松韻、劉學義、楊超越、董思成、丞磊、徐若晗'},
-{n:'江蘇衛視',t:'更好2027江蘇衛視跨年演唱會',s:'19:30',p:'澳門・銀河綜藝館',a:'江蘇衛視、ai荔枝',v:'yt:9BKa_FgV80Q',q:'更好2027江苏卫视跨年演唱会',k:'#ffd21f',l:[['官方跨年播放清單','https://www.youtube.com/playlist?list=PLcJgjbvYd0T0']],
- g:[['王俊凱','開場'],['莫文蔚','《一生所愛》《如果沒有你》《這世界那麼多人》'],['薛之謙','《天外來物》《我的雅典娜》'],['劉宇寧','《無明宙》《她》'],['李宇春','零點前壓軸，《燃燒》《下個，路口，見》']],
- m:'王俊凱、周深、劉宇寧、薛之謙、李宇春、周華健、莫文蔚、張碧晨、單依純、蔣敦豪、喻言、顏人中、魏晨、黃子弘凡、希林娜依·高'},
-{n:'浙江衛視',t:'更好2027浙江衛視跨年演唱會',s:'19:30',p:'衢州市體育中心',a:'浙江衛視、Z視介、騰訊視頻、愛奇藝、優酷',v:'yt:6vQZkXvgyuE',q:'更好2027浙江卫视跨年演唱会',k:'#38b6ff',l:[],
- g:[['SNH48','開場連唱《戀愛告急》等'],['張信哲','《用情》《別怕我傷心》'],['張韶涵','《寓言》《歐若拉》《大小孩》'],['跑男成員','《夜空中最亮的星》']],
- m:'白鹿、范丞丞、宋雨琦、任嘉倫、關曉彤、李晨、鄭愷、沙溢、張韶涵、張信哲、動力火車、威神V、SNH48、GAI周延、艾熱、徐懷鈺、何浩楠、李昀銳、曾舜晞'},
-{n:'東方衛視',t:'夢圓東方·2027東方衛視跨年盛典',s:'19:30',p:'上海・梅賽德斯奔馳文化中心',a:'東方衛視及其新媒體平台',v:'yt:O6dzQNOOPv0',q:'梦圆东方2027东方卫视跨年盛典',k:'#ff4f8b',l:[['東方衛視 YouTube','https://bit.ly/SMGDragonTV']],
- g:[['肖戰','《異想天開》《光點》'],['外景','上海大歌劇院、莫斯科']],
- m:'肖戰、楊紫、龔俊、白敬亭、陳偉霆、劉雨昕、陳慧嫻、古巨基、吳克群、劉憲華、宋雨琦、陳卓璇、張彬彬、曾比特、王鶴潤'},
-{n:'B站',t:'2026最美的夜 bilibili跨年晚會',s:'19:30',p:'',a:'嗶哩嗶哩網站與 App、雲視聽小電視',q:'2026最美的夜 bilibili跨年晚会',k:'#4fe0d0',l:[['B站官方活動頁','https://www.bilibili.com/blackboard/era/OPUmekuhlhLdk9M7.html'],['最美的夜 YouTube','https://www.youtube.com/@BilibiliNewYearsEveGala']],
- g:[['五月天阿信','《盛夏光年》《倔強》《乾杯》《笑忘歌》'],['Imagine Dragons','《Believer》《Enemy》'],['Kelly Clarkson','《Because of You》《Stronger》'],['Jason Mraz','《93 Million Miles》'],['陶喆','《Angel》'],['周深','《如約》《孤獨的牧羊人》']],
- m:'蔡琴、陶喆、五月天阿信、張震嶽、周深、Imagine Dragons、Kelly Clarkson、Jason Mraz、韋禮安、鞠婧禕、筷子兄弟、洛天依、黃霄雲、寶石Gem、譚晶、方錦龍、希林娜依·高、王錚亮'},
-{n:'央視',t:'啟航2027 中央廣播電視總台跨年晚會',s:'20:00',p:'',a:'CCTV-1、CCTV-3、CCTV-15、央視頻、央視網',v:'yt:aiulafIyiOY',q:'启航2027 中央广播电视总台跨年晚会',k:'#ff3b30',l:[['央視網 CCTV-1','https://tv.cctv.com/live/cctv1/']],
- g:[['主持','尼格買提、馬凡舒、管彤、楊帆'],['張掖會場','甄子丹、閻鶴祥、烏蘭圖雅']],
- m:'周深、孫楠、許嵩、周筆暢、單依純、郁可唯、尚雯婕、劉詩詩、成毅、白鹿、譚松韻、王鶴棣、關曉彤、宋軼、孟子義、侯明昊、十個勤天、筷子兄弟、甄子丹'},
-{n:'北京衛視',t:'2027北京衛視跨年超創之夜',s:'19:30',p:'',a:'北京衛視',v:'yt:JQ_NsjAxuiM',q:'2027北京卫视跨年超创之夜',k:'#c07bff',l:[['北京衛視 YouTube','https://bit.ly/BRTVofficial']],
- g:[['舞台類型','國風、搖滾樂隊、唱跳、彈唱、合唱']],
- m:'周深、竇靖童、胡彥斌、楊坤、劉宇、許飛、喻言、蔣敦豪、陳悅、鄧恩熙'},
-{n:'四川衛視',t:'花開天下·國風跨年夜',s:'20:00',p:'成都',a:'四川衛視、四川觀察',q:'2027四川卫视花开天下国风跨年夜',k:'#5fe36a',l:[],
- g:[['整場國風','古風圈歌手為主']],
- m:'王敬軒、司南、銀臨、李常超、音頻怪物、音闕詩聽、葉里、貳嬸、封茗囧菌'}];
-D.forEach(d=>d.m=d.m.split('、'));
+{n:'湖南衛視',t:'湖南衛視芒果TV跨年演唱會',s:'19:30',p:'廣州南沙',a:'湖南衛視、芒果TV',v:'yt:qC8N0L1jGxM',q:'2026-2027湖南卫视芒果TV跨年演唱会',k:'#ff8a1f',l:[['芒果TV 直播頁','https://www.mgtv.com/live/']],},
+{n:'江蘇衛視',t:'更好2027江蘇衛視跨年演唱會',s:'19:30',p:'澳門・銀河綜藝館',a:'江蘇衛視、ai荔枝',v:'yt:9BKa_FgV80Q',q:'更好2027江苏卫视跨年演唱会',k:'#ffd21f',l:[['官方跨年播放清單','https://www.youtube.com/playlist?list=PLcJgjbvYd0T0']],},
+{n:'浙江衛視',t:'更好2027浙江衛視跨年演唱會',s:'19:30',p:'衢州市體育中心',a:'浙江衛視、Z視介、騰訊視頻、愛奇藝、優酷',v:'yt:6vQZkXvgyuE',q:'更好2027浙江卫视跨年演唱会',k:'#38b6ff',l:[],},
+{n:'東方衛視',t:'夢圓東方·2027東方衛視跨年盛典',s:'19:30',p:'上海・梅賽德斯奔馳文化中心',a:'東方衛視、看看新聞、優酷',v:'yt:O6dzQNOOPv0',q:'梦圆东方2027东方卫视跨年盛典',k:'#ff4f8b',l:[['東方衛視 YouTube','https://bit.ly/SMGDragonTV']],},
+{n:'B站',t:'2026最美的夜 bilibili跨年晚會',s:'19:30',p:'',a:'嗶哩嗶哩網站與 App、雲視聽小電視',q:'2026最美的夜 bilibili跨年晚会',k:'#4fe0d0',l:[['B站官方活動頁','https://www.bilibili.com/blackboard/era/OPUmekuhlhLdk9M7.html'],['最美的夜 YouTube','https://www.youtube.com/@BilibiliNewYearsEveGala']],},
+{n:'央視',t:'啟航2027 中央廣播電視總台跨年晚會',s:'20:00',p:'',a:'CCTV-1、CCTV-3、CCTV-15、央視頻、央視網',v:'yt:aiulafIyiOY',q:'启航2027 中央广播电视总台跨年晚会',k:'#ff3b30',l:[['央視網 CCTV-1','https://tv.cctv.com/live/cctv1/']],},
+{n:'北京衛視',t:'2027北京衛視跨年超創之夜',s:'19:30',p:'',a:'北京衛視',v:'yt:JQ_NsjAxuiM',q:'2027北京卫视跨年超创之夜',k:'#c07bff',l:[['北京衛視 YouTube','https://bit.ly/BRTVofficial']],},
+{n:'四川衛視',t:'花開天下·國風跨年夜',s:'20:00',p:'成都高新體育中心（19:30 起有特別直播）',a:'四川衛視、四川觀察 App',q:'2027四川卫视花开天下国风跨年夜',k:'#5fe36a',l:[],}];
+D.forEach((d,i)=>{d.g=PG[i];d.c=['依公布的出場順序，全場 39 個節目，部分合併列出','依公布的出場順序，共 29 個節目','部分節目，未依順序，全場 41 個節目','部分節目，未依順序','主要節目，未依順序，全場 42 個節目','部分節目，未依順序，全場 72 個節目','部分節目，未依順序，全場 40 個節目','部分節目，依篇章排列'][i]});
 const NY=Date.parse('2027-01-01T00:00:00+08:00'),END=NY+18e5,start=d=>Date.parse(`2026-12-31T${d.s}:00+08:00`);
 const EMB=/^https?:$/.test(location.protocol)&&self===top,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let cur=0,lights=!still,mine={},playing='';
 try{mine=JSON.parse(localStorage.getItem('cn27-url'))||{};cur=D[+localStorage.getItem('cn27-ch')]?+localStorage.getItem('cn27-ch'):0}catch(e){}
 const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const state=d=>{const n=Date.now();return n<start(d)?['soon',d.s+' 開播']:n<END?['live','播出時段']:['over','應已散場']};
+const li=([w,g,n])=>`<li><b>${w}</b><span>${[g,n&&`（${n}）`].filter(Boolean).join('')}</span></li>`;
 const src=i=>mine[i]||D[i].v||'';
 function parse(u){let m;
  if(m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|live\/|embed\/))([\w-]{11})/))return'yt:'+m[1];
@@ -117,26 +290,23 @@ function info(){const d=D[cur],s=src(cur),a=(t,u,c='')=>`<a class="${c}" href="$
  $('wall').style.setProperty('--c',d.k);$('ch').textContent=`${cur+1} ${d.n}`;$('st').textContent=state(d)[1];$('ti').textContent=d.t;
  $('wh').textContent=[d.s+' 開播',d.p,'平台：'+d.a].filter(Boolean).join('　');
  $('act').innerHTML=(s?a(s.startsWith('yt:')?'到 YouTube 看':'到 B站 看',page(s),'go'):'')+d.l.map((x,i)=>a(...x,!s&&!i?'go':'')).join('')+a('在 YouTube 找直播',yt(d.q),s||d.l.length?'':'go')+(playing?'<button id="off">關掉直播</button>':'')+(mine[cur]?'<button id="del">刪除我存的網址</button>':'');
- $('so').innerHTML=d.g.map(([n,g])=>`<li><b>${n}</b><span>${g}</span></li>`).join('');
+ $('so').innerHTML=d.g.filter(x=>x[3]).map(li).join('');
  $('hint').textContent=s?(EMB?'':'按「到 YouTube 看」開啟直播'):`${d.n}沒有找到 YouTube 直播，請用下面的按鈕`;
  [...$('floor').children].forEach((t,i)=>{t.className='tile '+state(D[i])[0];t.setAttribute('aria-pressed',i===cur);t.querySelector('.s').textContent=state(D[i])[1]})}
 function pick(i,scroll=true){cur=i;save('cn27-ch',i);$('ms').textContent='';$('ur').value='';stop();if(src(i)&&EMB)play();info();
  const t=innerWidth<=860&&!playing?$('ch'):document.body;
  if(scroll&&(innerWidth<=860||scrollY>200))scrollTo({top:Math.max(0,t.getBoundingClientRect().top+scrollY-24),behavior:still?'auto':'smooth'})}
-$('floor').innerHTML=D.map((d,i)=>`<button class="tile" data-i="${i}" style="--k:${d.k}"><span class="a"><span>${i+1}</span><span class="s"></span></span><strong>${d.n}</strong><span class="n">${d.m.slice(0,3).join('、')}</span></button>`).join('');
-$('tb').innerHTML=D.map((d,i)=>`<div class="row" style="--k:${d.k}"><h3>${i+1} ${d.n}</h3><div class="names">${d.m.map(x=>`<span>${x}</span>`).join('')}</div></div>`).join('');
+$('floor').innerHTML=D.map((d,i)=>`<button class="tile" data-i="${i}" style="--k:${d.k}"><span class="a"><span>${i+1}</span><span class="s"></span></span><strong>${d.n}</strong><span class="n">${[...new Set(d.g.filter(x=>x[3]).map(x=>x[0].split('、')[0]))].slice(0,3).join('、')}</span></button>`).join('');
+$('tb').innerHTML=D.map((d,i)=>`<div class="row" style="--k:${d.k}"><h3>${i+1} ${d.n}</h3><div><p class="dim">${d.c}</p><${i<2?'ol':'ul'} class="songs">${d.g.map(li).join('')}</${i<2?'ol':'ul'}></div></div>`).join('');
 $('floor').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)};
 $('res').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)};
 $('act').onclick=e=>{if(e.target.id==='off'){stop();info()}if(e.target.id==='del'){delete mine[cur];save('cn27-url',JSON.stringify(mine));stop();info()}};
 $('fm').onsubmit=e=>{e.preventDefault();const s=parse($('ur').value.trim());if(!s){$('ms').textContent='看不懂這個網址。請貼 YouTube 影片或 live.bilibili.com 直播間的網址。';return}
  mine[cur]=s;save('cn27-url',JSON.stringify(mine));if(EMB)play();info();$('ur').value='';$('ms').textContent='已存在這台裝置。'};
-// 簡體輸入也找得到
-const S='苏刘宁谦华张纯蒋颜关晓伦郑恺韩动车热怀钰杨龚伟霆陈娴吴宪润严岳韦礼宝谭锦龙孙许笔畅诗韵轶义个窦彦飞邓轩银临频怪诗听叶贰婶颖黄炀钧凯开圆东战莹灵毕庄缘丽图乌兰阎鹤顺滨锐铮',T='蘇劉寧謙華張純蔣顏關曉倫鄭愷韓動車熱懷鈺楊龔偉霆陳嫻吳憲潤嚴嶽韋禮寶譚錦龍孫許筆暢詩韻軼義個竇彥飛鄧軒銀臨頻怪詩聽葉貳嬸穎黃煬鈞凱開圓東戰瑩靈畢莊緣麗圖烏蘭閻鶴順濱銳錚';
-const map=Object.fromEntries([...S].map((c,i)=>[c,[...T][i]])),norm=s=>[...s.toLowerCase().trim()].map(c=>map[c]||c).join('');
-$('q').oninput=()=>{const q=norm($('q').value),hits=[];
- if(q)D.forEach((d,i)=>{const n=d.m.filter(x=>norm(x).includes(q));if(n.length)hits.push([i,n])});
- $('res').innerHTML=!q?'':hits.length?hits.map(([i,n])=>`<button data-i="${i}"><b>${i+1} ${D[i].n}</b><span>${n.join('、')}</span></button>`).join(''):'<p class="dim">這份名單裡沒有，可能還沒整理到。</p>';
- document.querySelectorAll('.names span').forEach(s=>s.classList.toggle('hit',!!q&&norm(s.textContent).includes(q)))};
+// 歌手、歌名都能找，簡體繁體都通
+$('q').oninput=()=>{const q=$('q').value.trim().toLowerCase(),ok=x=>q&&(x[4].includes(q)||(x[0]+x[1]).toLowerCase().includes(q)),hits=D.flatMap((d,i)=>d.g.filter(ok).map(x=>[i,x]));
+ $('res').innerHTML=!q?'':hits.length?hits.slice(0,12).map(([i,x])=>`<button data-i="${i}"><b>${D[i].n}</b><span>${x[0]}　${x[1]}${x[2]?`（${x[2]}）`:''}</span></button>`).join('')+(hits.length>12?`<p class="dim">還有 ${hits.length-12} 筆，請輸入更完整的名字。</p>`:''):'<p class="dim">這份節目單裡沒有，可能還沒整理到。</p>';
+ [...$('tb').children].forEach((r,i)=>[...r.querySelectorAll('li')].forEach((l,j)=>l.classList.toggle('hit',!!ok(D[i].g[j]))))};
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||/INPUT/.test(e.target.tagName))return;if(/^[1-8]$/.test(e.key))pick(e.key-1)});
 // LED 牆：上海天際線與煙火
 const cv=$('led'),g=cv.getContext('2d');let W,H,fire=[],fr=0;const P=9;
