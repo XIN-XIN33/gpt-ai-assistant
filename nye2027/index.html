@@ -68,7 +68,7 @@ footer{color:var(--dim);font-size:14px;padding-block:32px 48px!important}footer 
 <div class="under"><span class="dim">按數字鍵 1 到 8 也能轉台。</span><button id="lt" aria-pressed="true">關燈光</button></div>
 </section></div>
 <section class="plan"><h2>各台有誰</h2><div id="tb"></div></section></main>
-<footer class="w"><p>台灣和大陸沒有時差，時間都通用。亮燈代表已過開播時間、未到推估的散場時間，不是實際偵測到直播。各台沒有公布每組的登場時間，所以這裡不推估誰正在唱。</p><p>名單整理自各台公告與新浪、騰訊、澎湃、京報網等報導，只列部分演出者，2026 年 12 月 31 日查核，部分節目為預錄，以實際播出為準。各平台可能有地區限制。</p><p>版面構想參考 nye2027-party.pages.dev。</p></footer>
+<footer class="w"><p>台灣和大陸沒有時差，時間都通用。亮燈代表已過開播時間、未到推估的散場時間，不是即時偵測。湖南、江蘇、浙江、東方、央視、北京的 YouTube 官方直播在 12 月 31 日晚上 10 點半左右確認正在播出。各台沒有公布每組的登場時間，所以這裡不推估誰正在唱。</p><p>名單整理自各台公告與新浪、騰訊、澎湃、京報網等報導，只列部分演出者，2026 年 12 月 31 日查核，部分節目為預錄，以實際播出為準。各平台可能有地區限制。</p><p>版面構想參考 nye2027-party.pages.dev。</p></footer>
 <script>{
 const $=i=>document.getElementById(i),yt=q=>'https://www.youtube.com/results?sp=EgJAAQ%253D%253D&search_query='+encodeURIComponent(q);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -77,22 +77,22 @@ const D=[
 {n:'湖南衛視',t:'湖南衛視芒果TV跨年演唱會',s:'19:30',p:'廣州南沙・大灣區文化體育中心',a:'湖南衛視、芒果TV',v:'yt:qC8N0L1jGxM',q:'2026-2027湖南卫视芒果TV跨年演唱会',k:'#ff8a1f',l:[['芒果TV 直播頁','https://www.mgtv.com/live/']],
  g:[['華晨宇','零點壓軸'],['陶喆','《算你狠》《飛機場的10:30》'],['五月天阿信','《戀愛ING》《突然好想你》，預錄'],['張靚穎','《如果愛下去》《終於等到你》'],['譚松韻、劉學義','《唯一》'],['楊超越、董思成','《全部都是你》']],
  m:'華晨宇、陶喆、五月天阿信、張靚穎、鄧超、黃曉明、黃軒、鞠婧禕、譚松韻、劉學義、楊超越、董思成、丞磊、徐若晗'},
-{n:'江蘇衛視',t:'更好2027江蘇衛視跨年演唱會',s:'19:30',p:'澳門・銀河綜藝館',a:'江蘇衛視、ai荔枝',q:'更好2027江苏卫视跨年演唱会',k:'#ffd21f',l:[['官方跨年播放清單','https://www.youtube.com/playlist?list=PLcJgjbvYd0T0']],
+{n:'江蘇衛視',t:'更好2027江蘇衛視跨年演唱會',s:'19:30',p:'澳門・銀河綜藝館',a:'江蘇衛視、ai荔枝',v:'yt:9BKa_FgV80Q',q:'更好2027江苏卫视跨年演唱会',k:'#ffd21f',l:[['官方跨年播放清單','https://www.youtube.com/playlist?list=PLcJgjbvYd0T0']],
  g:[['王俊凱','開場'],['莫文蔚','《一生所愛》《如果沒有你》《這世界那麼多人》'],['薛之謙','《天外來物》《我的雅典娜》'],['劉宇寧','《無明宙》《她》'],['李宇春','零點前壓軸，《燃燒》《下個，路口，見》']],
  m:'王俊凱、周深、劉宇寧、薛之謙、李宇春、周華健、莫文蔚、張碧晨、單依純、蔣敦豪、喻言、顏人中、魏晨、黃子弘凡、希林娜依·高'},
-{n:'浙江衛視',t:'更好2027浙江衛視跨年演唱會',s:'19:30',p:'衢州市體育中心',a:'浙江衛視、Z視介、騰訊視頻、愛奇藝、優酷',q:'更好2027浙江卫视跨年演唱会',k:'#38b6ff',l:[],
+{n:'浙江衛視',t:'更好2027浙江衛視跨年演唱會',s:'19:30',p:'衢州市體育中心',a:'浙江衛視、Z視介、騰訊視頻、愛奇藝、優酷',v:'yt:6vQZkXvgyuE',q:'更好2027浙江卫视跨年演唱会',k:'#38b6ff',l:[],
  g:[['SNH48','開場連唱《戀愛告急》等'],['張信哲','《用情》《別怕我傷心》'],['張韶涵','《寓言》《歐若拉》《大小孩》'],['跑男成員','《夜空中最亮的星》']],
- m:'白鹿、范丞丞、宋雨琦、任嘉倫、關曉彤、李晨、鄭愷、沙溢、張韶涵、張信哲、動力火車、威神V、SNH48、GAI周延、艾熱、徐懷鈺、何浩楠'},
-{n:'東方衛視',t:'夢圓東方·2027東方衛視跨年盛典',s:'19:30',p:'上海・梅賽德斯奔馳文化中心',a:'東方衛視及其新媒體平台',q:'梦圆东方2027东方卫视跨年盛典',k:'#ff4f8b',l:[['東方衛視 YouTube','https://bit.ly/SMGDragonTV']],
+ m:'白鹿、范丞丞、宋雨琦、任嘉倫、關曉彤、李晨、鄭愷、沙溢、張韶涵、張信哲、動力火車、威神V、SNH48、GAI周延、艾熱、徐懷鈺、何浩楠、李昀銳、曾舜晞'},
+{n:'東方衛視',t:'夢圓東方·2027東方衛視跨年盛典',s:'19:30',p:'上海・梅賽德斯奔馳文化中心',a:'東方衛視及其新媒體平台',v:'yt:O6dzQNOOPv0',q:'梦圆东方2027东方卫视跨年盛典',k:'#ff4f8b',l:[['東方衛視 YouTube','https://bit.ly/SMGDragonTV']],
  g:[['肖戰','《異想天開》《光點》'],['外景','上海大歌劇院、莫斯科']],
  m:'肖戰、楊紫、龔俊、白敬亭、陳偉霆、劉雨昕、陳慧嫻、古巨基、吳克群、劉憲華、宋雨琦、陳卓璇、張彬彬、曾比特、王鶴潤'},
 {n:'B站',t:'2026最美的夜 bilibili跨年晚會',s:'19:30',p:'',a:'嗶哩嗶哩網站與 App、雲視聽小電視',q:'2026最美的夜 bilibili跨年晚会',k:'#4fe0d0',l:[['B站官方活動頁','https://www.bilibili.com/blackboard/era/OPUmekuhlhLdk9M7.html'],['最美的夜 YouTube','https://www.youtube.com/@BilibiliNewYearsEveGala']],
  g:[['五月天阿信','《盛夏光年》《倔強》《乾杯》《笑忘歌》'],['Imagine Dragons','《Believer》《Enemy》'],['Kelly Clarkson','《Because of You》《Stronger》'],['Jason Mraz','《93 Million Miles》'],['陶喆','《Angel》'],['周深','《如約》《孤獨的牧羊人》']],
- m:'蔡琴、陶喆、五月天阿信、張震嶽、周深、Imagine Dragons、Kelly Clarkson、Jason Mraz、韋禮安、鞠婧禕、筷子兄弟、洛天依、黃霄雲、寶石Gem、譚晶、方錦龍'},
-{n:'央視',t:'啟航2027 中央廣播電視總台跨年晚會',s:'20:00',p:'',a:'CCTV-1、CCTV-3、CCTV-15、央視頻、央視網',q:'启航2027 中央广播电视总台跨年晚会',k:'#ff3b30',l:[['央視網 CCTV-1','https://tv.cctv.com/live/cctv1/']],
+ m:'蔡琴、陶喆、五月天阿信、張震嶽、周深、Imagine Dragons、Kelly Clarkson、Jason Mraz、韋禮安、鞠婧禕、筷子兄弟、洛天依、黃霄雲、寶石Gem、譚晶、方錦龍、希林娜依·高、王錚亮'},
+{n:'央視',t:'啟航2027 中央廣播電視總台跨年晚會',s:'20:00',p:'',a:'CCTV-1、CCTV-3、CCTV-15、央視頻、央視網',v:'yt:aiulafIyiOY',q:'启航2027 中央广播电视总台跨年晚会',k:'#ff3b30',l:[['央視網 CCTV-1','https://tv.cctv.com/live/cctv1/']],
  g:[['主持','尼格買提、馬凡舒、管彤、楊帆'],['張掖會場','甄子丹、閻鶴祥、烏蘭圖雅']],
  m:'周深、孫楠、許嵩、周筆暢、單依純、郁可唯、尚雯婕、劉詩詩、成毅、白鹿、譚松韻、王鶴棣、關曉彤、宋軼、孟子義、侯明昊、十個勤天、筷子兄弟、甄子丹'},
-{n:'北京衛視',t:'2027北京衛視跨年超創之夜',s:'19:30',p:'',a:'北京衛視',q:'2027北京卫视跨年超创之夜',k:'#c07bff',l:[['北京衛視 YouTube','https://bit.ly/BRTVofficial']],
+{n:'北京衛視',t:'2027北京衛視跨年超創之夜',s:'19:30',p:'',a:'北京衛視',v:'yt:JQ_NsjAxuiM',q:'2027北京卫视跨年超创之夜',k:'#c07bff',l:[['北京衛視 YouTube','https://bit.ly/BRTVofficial']],
  g:[['舞台類型','國風、搖滾樂隊、唱跳、彈唱、合唱']],
  m:'周深、竇靖童、胡彥斌、楊坤、劉宇、許飛、喻言、蔣敦豪、陳悅、鄧恩熙'},
 {n:'四川衛視',t:'花開天下·國風跨年夜',s:'20:00',p:'成都',a:'四川衛視、四川觀察',q:'2027四川卫视花开天下国风跨年夜',k:'#5fe36a',l:[],
@@ -116,9 +116,9 @@ function play(){stop();const f=document.createElement('iframe');f.title=D[cur].n
 function info(){const d=D[cur],s=src(cur),a=(t,u,c='')=>`<a class="${c}" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`;
  $('wall').style.setProperty('--c',d.k);$('ch').textContent=`${cur+1} ${d.n}`;$('st').textContent=state(d)[1];$('ti').textContent=d.t;
  $('wh').textContent=[d.s+' 開播',d.p,'平台：'+d.a].filter(Boolean).join('　');
- $('act').innerHTML=(s?a(s.startsWith('yt:')?'到 YouTube 看':'到 B站 看',page(s),'go'):'')+a('在 YouTube 找直播',yt(d.q),s?'':'go')+d.l.map(x=>a(...x)).join('')+(playing?'<button id="off">關掉直播</button>':'')+(mine[cur]?'<button id="del">刪除我存的網址</button>':'');
+ $('act').innerHTML=(s?a(s.startsWith('yt:')?'到 YouTube 看':'到 B站 看',page(s),'go'):'')+d.l.map((x,i)=>a(...x,!s&&!i?'go':'')).join('')+a('在 YouTube 找直播',yt(d.q),s||d.l.length?'':'go')+(playing?'<button id="off">關掉直播</button>':'')+(mine[cur]?'<button id="del">刪除我存的網址</button>':'');
  $('so').innerHTML=d.g.map(([n,g])=>`<li><b>${n}</b><span>${g}</span></li>`).join('');
- $('hint').textContent=s?(EMB?'':'按「到 YouTube 看」開啟直播'):`${d.n}還沒有確認的直播網址，請用下面的按鈕開啟`;
+ $('hint').textContent=s?(EMB?'':'按「到 YouTube 看」開啟直播'):`${d.n}沒有找到 YouTube 直播，請用下面的按鈕`;
  [...$('floor').children].forEach((t,i)=>{t.className='tile '+state(D[i])[0];t.setAttribute('aria-pressed',i===cur);t.querySelector('.s').textContent=state(D[i])[1]})}
 function pick(i,scroll=true){cur=i;save('cn27-ch',i);$('ms').textContent='';$('ur').value='';stop();if(src(i)&&EMB)play();info();
  const t=innerWidth<=860&&!playing?$('ch'):document.body;
@@ -131,7 +131,7 @@ $('act').onclick=e=>{if(e.target.id==='off'){stop();info()}if(e.target.id==='del
 $('fm').onsubmit=e=>{e.preventDefault();const s=parse($('ur').value.trim());if(!s){$('ms').textContent='看不懂這個網址。請貼 YouTube 影片或 live.bilibili.com 直播間的網址。';return}
  mine[cur]=s;save('cn27-url',JSON.stringify(mine));if(EMB)play();info();$('ur').value='';$('ms').textContent='已存在這台裝置。'};
 // 簡體輸入也找得到
-const S='苏刘宁谦华张纯蒋颜关晓伦郑恺韩动车热怀钰杨龚伟霆陈娴吴宪润严岳韦礼宝谭锦龙孙许笔畅诗韵轶义个窦彦飞邓轩银临频怪诗听叶贰婶颖黄炀钧凯开圆东战莹灵毕庄缘丽图乌兰阎鹤顺滨',T='蘇劉寧謙華張純蔣顏關曉倫鄭愷韓動車熱懷鈺楊龔偉霆陳嫻吳憲潤嚴嶽韋禮寶譚錦龍孫許筆暢詩韻軼義個竇彥飛鄧軒銀臨頻怪詩聽葉貳嬸穎黃煬鈞凱開圓東戰瑩靈畢莊緣麗圖烏蘭閻鶴順濱';
+const S='苏刘宁谦华张纯蒋颜关晓伦郑恺韩动车热怀钰杨龚伟霆陈娴吴宪润严岳韦礼宝谭锦龙孙许笔畅诗韵轶义个窦彦飞邓轩银临频怪诗听叶贰婶颖黄炀钧凯开圆东战莹灵毕庄缘丽图乌兰阎鹤顺滨锐铮',T='蘇劉寧謙華張純蔣顏關曉倫鄭愷韓動車熱懷鈺楊龔偉霆陳嫻吳憲潤嚴嶽韋禮寶譚錦龍孫許筆暢詩韻軼義個竇彥飛鄧軒銀臨頻怪詩聽葉貳嬸穎黃煬鈞凱開圓東戰瑩靈畢莊緣麗圖烏蘭閻鶴順濱銳錚';
 const map=Object.fromEntries([...S].map((c,i)=>[c,[...T][i]])),norm=s=>[...s.toLowerCase().trim()].map(c=>map[c]||c).join('');
 $('q').oninput=()=>{const q=norm($('q').value),hits=[];
  if(q)D.forEach((d,i)=>{const n=d.m.filter(x=>norm(x).includes(q));if(n.length)hits.push([i,n])});
